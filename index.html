@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>涡流效应 · 仿真演示（含台词）</title>
+<style>
+  :root{
+    --bg0:#0b1526; --bg1:#122240; --card:#152744; --card2:#1a2f52;
+    --ink:#eaf1fb; --mut:#94a7c4; --acc:#4da3ff; --hot:#ff8a3d;
+    --red:#ff6b6b; --grn:#43d99c; --line:#2c4670;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:radial-gradient(1200px 600px at 20% -10%,#1c3358 0%,transparent 60%),
+               linear-gradient(160deg,var(--bg0),var(--bg1) 55%,#0d1c33);
+    color:var(--ink); min-height:100vh; padding:22px 18px 40px;
+  }
+  .wrap{max-width:1280px;margin:0 auto}
+  header{text-align:center;margin-bottom:18px}
+  h1{font-size:28px;letter-spacing:3px;background:linear-gradient(90deg,#7cc4ff,#c9e6ff,#8fe0c8);
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--mut);font-size:13px;margin-top:6px;letter-spacing:1px}
+
+  .narration{
+    background:linear-gradient(165deg,#10233f,#163055);border:1px solid var(--line);
+    border-radius:16px;padding:16px 20px;margin-bottom:18px;box-shadow:0 14px 36px rgba(0,0,0,.32);
+  }
+  .narration .np-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .narration .stage-tag{font-size:12px;color:#0b1526;background:var(--acc);border-radius:20px;padding:3px 12px;letter-spacing:1px}
+  .narration .controls{display:flex;gap:10px;align-items:center}
+  .narration .line{
+    margin-top:12px;font-size:19px;line-height:1.8;letter-spacing:.5px;min-height:56px;
+    color:#fff;display:flex;gap:10px;align-items:flex-start;
+  }
+  .narration .line .ic{font-size:20px;flex:0 0 auto;margin-top:2px}
+  .narration .progress{height:6px;background:#22385c;border-radius:6px;margin-top:12px;overflow:hidden}
+  .narration .progress i{display:block;height:100%;width:0;border-radius:6px;
+    background:linear-gradient(90deg,#4da3ff,#43d99c)}
+
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(165deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px;
+    box-shadow:0 18px 44px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:17px;letter-spacing:2px;display:flex;align-items:center;gap:8px}
+  .card h2 .tag{font-size:11px;color:#0b1526;background:var(--acc);border-radius:20px;padding:2px 10px;letter-spacing:1px}
+  .card .desc{color:var(--mut);font-size:13px;margin:6px 0 12px;line-height:1.8}
+  svg{width:100%;height:auto;display:block;border-radius:12px;
+      background:linear-gradient(180deg,#0e1d36,#122446);border:1px solid var(--line)}
+
+  .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  button{
+    background:linear-gradient(135deg,#2b62c4,#3a74dd);color:#fff;border:0;
+    border-radius:10px;padding:10px 20px;font-size:14px;cursor:pointer;
+    letter-spacing:2px;transition:.18s;box-shadow:0 6px 18px rgba(43,98,196,.35)
+  }
+  button:hover{transform:translateY(-1px);filter:brightness(1.12)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+  .slider{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+  input[type=range]{width:140px;accent-color:var(--acc)}
+  .sw{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;cursor:pointer}
+  .readouts{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+  .ro{background:#0e2039;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:150px}
+  .ro .k{color:var(--mut);font-size:11.5px;letter-spacing:1px}
+  .ro .v{font-size:18px;font-weight:700;margin-top:2px}
+  .bar{height:6px;background:#22385c;border-radius:6px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4da3ff,#43d99c)}
+
+  .formula{background:#0e2039;border:1px solid var(--line);border-radius:12px;
+           padding:12px 14px;margin:10px 0;font-size:14px;line-height:2.05}
+  .formula .f{color:#ffd28a;font-size:16px;font-weight:700;letter-spacing:.5px}
+  .formula .n{color:var(--mut);font-size:12.5px}
+
+  .apps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+  @media(max-width:980px){.apps{grid-template-columns:repeat(2,1fr)}}
+  .app{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);
+       border-radius:14px;padding:14px 12px;text-align:center;transition:.2s}
+  .app:hover{transform:translateY(-3px);border-color:var(--acc)}
+  .app .ic{font-size:26px}
+  .app .t{font-size:13.5px;margin-top:6px;letter-spacing:1px}
+  .app .d{font-size:11px;color:var(--mut);margin-top:4px;line-height:1.7}
+  footer{text-align:center;color:#5c7293;font-size:11.5px;margin-top:24px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>涡 流 效 应 · 仿 真 演 示</h1>
+  <div class="sub">交变磁场在导体内部激发闭合感应电流 · 涡流的热效应与阻尼效应（含旁白台词）</div>
+</header>
+
+<!-- ============ 台词面板 ============ -->
+<div class="narration">
+  <div class="np-top">
+    <span class="stage-tag" id="stageTag">开场</span>
+    <div class="controls">
+      <button id="btnPlay">▶ 播放讲解</button>
+      <button id="btnReplay" class="ghost">↺ 重新播放</button>
+      <label class="sw"><input type="checkbox" id="voiceOn" checked> 语音朗读</label>
+    </div>
+  </div>
+  <div class="line"><span class="ic" id="narIcon">🎙️</span><span id="narText">点击「播放讲解」，开始涡流效应仿真演示。</span></div>
+  <div class="progress"><i id="narBar"></i></div>
+</div>
+
+<div class="grid">
+  <!-- ===== 左：涡流阻尼对比摆 ===== -->
+  <div class="card">
+    <h2>涡流阻尼对比实验 <span class="tag">仿真</span></h2>
+    <div class="desc">
+      两块相同的铜摆：左为<b>整块铜板</b>，右为<b>开槽铜板</b>（槽切断涡流回路）。
+      同时释放后，整块铜板穿过磁场产生强烈涡流，摆动迅速衰减（电磁阻尼）；
+      开槽铜板的涡流回路被切断，摆动几乎不受影响。
+    </div>
+
+    <svg id="pendSvg" viewBox="0 0 860 470">
+      <defs>
+        <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0b072"/><stop offset=".45" stop-color="#d98a4b"/>
+          <stop offset="1" stop-color="#a75f2d"/>
+        </linearGradient>
+        <linearGradient id="cu2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0b072"/><stop offset=".45" stop-color="#d98a4b"/>
+          <stop offset="1" stop-color="#a75f2d"/>
+        </linearGradient>
+        <linearGradient id="magN" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#b23b3b"/>
+        </linearGradient>
+        <linearGradient id="magS" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6fa8ff"/><stop offset="1" stop-color="#2c56a8"/>
+        </linearGradient>
+        <radialGradient id="glow">
+          <stop offset="0" stop-color="#ff9d4d" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <g stroke="#20365c" stroke-width="1" opacity=".5">
+        <line x1="0" y1="392" x2="860" y2="392"/>
+      </g>
+
+      <!-- 左摆（整块） -->
+      <g id="g1">
+        <g>
+          <rect x="248" y="300" width="52" height="92" rx="8" fill="url(#magN)" stroke="#e88" stroke-width="1.5"/>
+          <rect x="340" y="300" width="52" height="92" rx="8" fill="url(#magS)" stroke="#8ab" stroke-width="1.5"/>
+          <rect x="248" y="382" width="144" height="26" rx="6" fill="#3b4c68" stroke="#5b7095" stroke-width="1.2"/>
+          <text x="274" y="292" fill="#ff9c9c" font-size="17" font-weight="700" text-anchor="middle">N</text>
+          <text x="366" y="292" fill="#9cc0ff" font-size="17" font-weight="700" text-anchor="middle">S</text>
+          <g id="fld1" stroke="#6fa8ff" stroke-width="2.4" stroke-dasharray="7 6" opacity=".75">
+            <path d="M302,306 V388"/><path d="M316,302 V390"/><path d="M330,302 V390"/><path d="M344,306 V388"/>
+          </g>
+        </g>
+        <g id="p1">
+          <line x1="320" y1="34" x2="320" y2="252" stroke="#8fa6c8" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="320" cy="34" r="9" fill="#cfe0ff" stroke="#7d95bd" stroke-width="2"/>
+          <rect x="262" y="240" width="116" height="68" rx="12" fill="url(#cu)" stroke="#7c451e" stroke-width="2"/>
+          <g id="eddy1" stroke="#ffb267" stroke-width="3.2" fill="none" stroke-dasharray="10 7" opacity="0">
+            <ellipse cx="320" cy="274" rx="34" ry="22"/>
+            <ellipse cx="320" cy="274" rx="18" ry="11"/>
+          </g>
+          <circle id="heat1" cx="320" cy="274" r="52" fill="url(#glow)" opacity="0"/>
+        </g>
+        <text x="320" y="452" fill="#94a7c4" font-size="15" text-anchor="middle">整块铜板 —— 涡流畅通 · 强阻尼</text>
+      </g>
+
+      <!-- 右摆（开槽） -->
+      <g id="g2">
+        <g>
+          <rect x="648" y="300" width="52" height="92" rx="8" fill="url(#magN)" stroke="#e88" stroke-width="1.5"/>
+          <rect x="740" y="300" width="52" height="92" rx="8" fill="url(#magS)" stroke="#8ab" stroke-width="1.5"/>
+          <rect x="648" y="382" width="144" height="26" rx="6" fill="#3b4c68" stroke="#5b7095" stroke-width="1.2"/>
+          <text x="674" y="292" fill="#ff9c9c" font-size="17" font-weight="700" text-anchor="middle">N</text>
+          <text x="766" y="292" fill="#9cc0ff" font-size="17" font-weight="700" text-anchor="middle">S</text>
+          <g id="fld2" stroke="#6fa8ff" stroke-width="2.4" stroke-dasharray="7 6" opacity=".75">
+            <path d="M702,306 V388"/><path d="M716,302 V390"/><path d="M730,302 V390"/><path d="M744,306 V388"/>
+          </g>
+        </g>
+        <g id="p2">
+          <line x1="720" y1="34" x2="720" y2="252" stroke="#8fa6c8" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="720" cy="34" r="9" fill="#cfe0ff" stroke="#7d95bd" stroke-width="2"/>
+          <rect x="662" y="240" width="116" height="68" rx="12" fill="url(#cu2)" stroke="#7c451e" stroke-width="2"/>
+          <g stroke="#122446" stroke-width="5" stroke-linecap="round">
+            <line x1="692" y1="246" x2="692" y2="302"/>
+            <line x1="720" y1="246" x2="720" y2="302"/>
+            <line x1="748" y1="246" x2="748" y2="302"/>
+          </g>
+          <g id="eddy2" stroke="#ffb267" stroke-width="3.2" fill="none" stroke-dasharray="10 7" opacity="0">
+            <ellipse cx="677" cy="274" rx="9" ry="20"/>
+            <ellipse cx="706" cy="274" rx="9" ry="20"/>
+            <ellipse cx="734" cy="274" rx="9" ry="20"/>
+            <ellipse cx="763" cy="274" rx="9" ry="20"/>
+          </g>
+        </g>
+        <text x="720" y="452" fill="#94a7c4" font-size="15" text-anchor="middle">开槽铜板 —— 涡流被切断 · 几乎无阻尼</text>
+      </g>
+    </svg>
+
+    <div class="ctrl">
+      <button id="btnGo">▶ 释放双摆</button>
+      <button id="btnPause" class="ghost">⏸ 暂停</button>
+      <button id="btnReset" class="ghost">↺ 重置</button>
+      <div class="slider">磁场强度 B
+        <input type="range" id="bRange" min="0" max="100" value="80">
+        <span id="bVal" style="color:#4da3ff;font-weight:700">80%</span>
+      </div>
+      <label class="sw"><input type="checkbox" id="showEddy" checked> 显示涡流回路</label>
+    </div>
+
+    <div class="readouts">
+      <div class="ro"><div class="k">整块铜板 · 当前摆幅</div><div class="v" id="amp1" style="color:#ffb267">100%</div>
+        <div class="bar"><i id="bar1" style="width:100%"></i></div></div>
+      <div class="ro"><div class="k">开槽铜板 · 当前摆幅</div><div class="v" id="amp2" style="color:#43d99c">100%</div>
+        <div class="bar"><i id="bar2" style="width:100%"></i></div></div>
+      <div class="ro"><div class="k">涡流发热功率（左摆）</div><div class="v" id="pw" style="color:#ff8a3d">0.0 W</div></div>
+    </div>
+  </div>
+
+  <!-- 右列 -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="card">
+      <h2>核心物理原理</h2>
+      <div class="formula">
+        <div class="f">∮ E · dl = − dΦ/dt</div>
+        <div class="n">法拉第电磁感应定律：导体中磁通量变化 → 激发感应电场</div>
+      </div>
+      <div class="formula">
+        <div class="f">感应电场 → 涡流 i = e / Z</div>
+        <div class="n">电流在导体内部自成闭合回路，呈旋涡状，故称"涡流"（傅科电流）</div>
+      </div>
+      <div class="formula">
+        <div class="f">热效应：P = I²R ；阻尼效应：楞次定律</div>
+        <div class="n">涡流把电能转化为焦耳热（感应加热）；涡流的磁场总是阻碍引起它的相对运动（电磁阻尼）</div>
+      </div>
+      <div class="formula" style="margin-bottom:2px">
+        <div class="f">P<sub>涡</sub> ∝ B² · v² · σ · d</div>
+        <div class="n">B 磁场强度 · v 相对速度 · σ 电导率 · d 板厚（薄板涡流损耗经验关系）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>感应加热（电磁炉原理）<span class="tag">自动演示</span></h2>
+      <div class="desc">线圈通高频交流 → 交变磁场 → 锅底金属产生涡流 → 焦耳热直接加热锅体。</div>
+      <svg id="heatSvg" viewBox="0 0 520 330">
+        <defs>
+          <linearGradient id="pot" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4a5f80"/><stop offset="1" stop-color="#26364f"/>
+          </linearGradient>
+          <radialGradient id="hot">
+            <stop offset="0" stop-color="#ff9d4d" stop-opacity=".9"/><stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <path d="M150,120 H370 L352,196 Q260,214 168,196 Z" fill="url(#pot)" stroke="#6b829f" stroke-width="2"/>
+        <rect x="150" y="108" width="220" height="14" rx="7" fill="#5c7492" stroke="#7f97b4" stroke-width="1.5"/>
+        <path d="M370,116 q34,4 36,26" stroke="#7f97b4" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <ellipse id="potGlow" cx="260" cy="188" rx="120" ry="30" fill="url(#hot)" opacity=".55"/>
+        <g id="potEddy" stroke="#ffcf8a" stroke-width="3.2" fill="none" stroke-dasharray="11 8">
+          <ellipse cx="212" cy="180" rx="34" ry="13"/>
+          <ellipse cx="308" cy="180" rx="34" ry="13"/>
+        </g>
+        <g id="steam" stroke="#9fc2e8" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round">
+          <path d="M212,96 q-8,-14 0,-28 q8,-14 0,-28"/>
+          <path d="M260,92 q-8,-16 0,-32 q8,-16 0,-32"/>
+          <path d="M308,96 q-8,-14 0,-28 q8,-14 0,-28"/>
+        </g>
+
+        <g id="heatField" stroke="#6fa8ff" stroke-width="2.6" stroke-dasharray="8 7" fill="none" opacity=".8">
+          <path d="M208,268 C196,238 196,214 208,196"/>
+          <path d="M238,272 C230,240 230,212 238,192"/>
+          <path d="M282,272 C290,240 290,212 282,192"/>
+          <path d="M312,268 C324,238 324,214 312,196"/>
+        </g>
+        <g id="heatArrows"></g>
+
+        <g id="coil" fill="none" stroke="#4da3ff" stroke-width="5">
+          <ellipse cx="196" cy="286" rx="30" ry="13"/>
+          <ellipse cx="236" cy="286" rx="30" ry="13"/>
+          <ellipse cx="276" cy="286" rx="30" ry="13"/>
+          <ellipse cx="316" cy="286" rx="30" ry="13"/>
+        </g>
+        <circle cx="92" cy="286" r="34" fill="#0f2038" stroke="#4da3ff" stroke-width="2.5"/>
+        <polyline id="acSine" fill="none" stroke="#7cc4ff" stroke-width="3"/>
+        <text x="92" y="344" fill="#94a7c4" font-size="13" text-anchor="middle">高频交流</text>
+        <path d="M126,286 H160" stroke="#4da3ff" stroke-width="4"/>
+        <path d="M346,286 H400 V286" stroke="#4da3ff" stroke-width="4"/>
+
+        <rect x="432" y="120" width="26" height="160" rx="13" fill="#0f2038" stroke="#3d587f" stroke-width="2"/>
+        <rect id="tempFill" x="437" y="245" width="16" height="30" rx="8" fill="#ff8a3d"/>
+        <text x="445" y="106" fill="#94a7c4" font-size="13" text-anchor="middle">温度</text>
+        <text x="445" y="306" fill="#ff8a3d" font-size="15" font-weight="700" text-anchor="middle" id="tempTx">25°C</text>
+
+        <text x="260" y="26" fill="#7cc4ff" font-size="15" font-weight="700" text-anchor="middle">高频交流 → 交变磁场 → 涡流 → 焦耳热</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- 应用 -->
+<div class="apps">
+  <div class="app"><div class="ic">🍲</div><div class="t">电磁炉 / 感应加热</div><div class="d">涡流直接在锅底发热，热效率高达 90%</div></div>
+  <div class="app"><div class="ic">⚙️</div><div class="t">电磁阻尼</div><div class="d">灵敏电流计、地震仪的阻尼器，指针快速稳定</div></div>
+  <div class="app"><div class="ic">🔥</div><div class="t">真空冶炼</div><div class="d">中频炉涡流熔炼金属，无接触、无污染</div></div>
+  <div class="app"><div class="ic">🔍</div><div class="t">涡流探伤</div><div class="d">检测金属裂纹：缺陷改变涡流分布 → 线圈阻抗变化</div></div>
+  <div class="app"><div class="ic">🚄</div><div class="t">磁悬浮制动</div><div class="d">列车涡流制动器，无摩擦、免磨损的减速方式</div></div>
+</div>
+
+<footer>涡流效应仿真演示 · 单文件网页版 · 浏览器直接打开即可运行 · 无需安装任何软件</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var el=function(id){return document.getElementById(id);};
+
+  /* ================= 台词时间轴 ================= */
+  var script=[
+    {t:0.0,  stage:"开场",   line:"同学们好，今天我们通过仿真实验，来认识电磁感应中的一种特殊电流——涡流，也叫傅科电流。"},
+    {t:5.5,  stage:"原理",   line:"根据法拉第电磁感应定律，当导体中的磁通量发生变化时，导体内部会激发感应电场；感应电场驱动电荷流动，形成自成闭合回路、呈旋涡状的电流，这就是涡流。"},
+    {t:13.5, stage:"对比实验", line:"请看左边的对比实验：左侧是整块铜板，右侧是开槽铜板。两块摆被同时拉到同一高度，我们同时释放。"},
+    {t:20.0, stage:"阻尼现象", line:"释放后可以观察到：整块铜板穿过磁极间隙时，内部产生强烈涡流。根据楞次定律，涡流的磁场总是阻碍相对运动，于是产生明显的电磁阻尼，摆动很快就衰减下来。"},
+    {t:28.5, stage:"对比现象", line:"而右侧开槽铜板，槽缝切断了涡流的闭合回路，涡流无法形成大环流，阻尼很弱，所以它摆动的时间明显更长，几乎不受磁场影响。"},
+    {t:36.0, stage:"热效应",   line:"涡流同样具有热效应：焦耳热功率 P 等于 I 平方乘以 R。在整块铜板进入磁场时，我们看到发热功率随速度和磁场强度同步上升。"},
+    {t:43.0, stage:"感应加热", line:"再看感应加热，也就是电磁炉的原理：线圈通入高频交流电，产生交变磁场；磁场穿过铁质锅底，在锅底金属内部激起涡流，焦耳热直接在锅体中产生，热效率很高。"},
+    {t:51.0, stage:"应用总结", line:"利用涡流的阻尼效应，可以制作电流计、地震仪的阻尼器；利用热效应，可以进行真空冶炼；此外还有涡流探伤、磁悬浮制动等应用。下面请同学们结合仿真，总结涡流的形成条件与两条主要效应。"}
+  ];
+  var TOTAL=60;
+  var narr={playing:false, started:false, t0:0, pausedAt:0, offset:0};
+  var narText=el("narText"), stageTag=el("stageTag"), narBar=el("narBar"), narIcon=el("narIcon");
+  var voiceOn=el("voiceOn");
+  var utter=null;
+
+  function speak(text){
+    if(!voiceOn.checked || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      utter=new SpeechSynthesisUtterance(text);
+      utter.lang="zh-CN"; utter.rate=1.05; utter.pitch=1.0;
+      window.speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+  function stopSpeak(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+
+  function currentSeg(now){
+    var seg=script[0];
+    for(var i=0;i<script.length;i++){ if(now>=script[i].t) seg=script[i]; }
+    return seg;
+  }
+  var lastSegIdx=-1;
+
+  function renderNarration(now){
+    var seg=currentSeg(now);
+    var idx=script.indexOf(seg);
+    stageTag.textContent=seg.stage;
+    if(idx!==lastSegIdx){
+      lastSegIdx=idx;
+      narText.textContent=seg.line;
+      speak(seg.line);
+    }
+    var p=Math.min(100, now/TOTAL*100);
+    narBar.style.width=p.toFixed(1)+"%";
+  }
+
+  /* ================= 涡流阻尼双摆 ================= */
+  var G=9.8, L=1.0, TH0=0.75;
+  var state={t1:TH0,w1:0,t2:TH0,w2:0,run:false,paused:false};
+  var p1=el("p1"), p2=el("p2"), eddy1=el("eddy1"), eddy2=el("eddy2"), heat1=el("heat1");
+  var amp1=el("amp1"), amp2=el("amp2"), bar1=el("bar1"), bar2=el("bar2"), pw=el("pw");
+  var bRange=el("bRange"), bVal=el("bVal"), showEddy=el("showEddy");
+
+  function bFactor(){ return bRange.value/100; }
+  bRange.addEventListener("input",function(){ bVal.textContent=bRange.value+"%"; });
+
+  function step(dt){
+    var B=bFactor();
+    function damp(t,w,inDamp){
+      if(inDamp && Math.abs(t)<0.26) return 2.3*B;
+      return 0.015;
+    }
+    var a1=-(G/L)*Math.sin(state.t1)-damp(state.t1,state.w1,true)*state.w1;
+    state.w1+=a1*dt; state.t1+=state.w1*dt;
+    var a2=-(G/L)*Math.sin(state.t2)-((Math.abs(state.t2)<0.26?0.16*B:0.012))*state.w2;
+    state.w2+=a2*dt; state.t2+=state.w2*dt;
+  }
+
+  function render(){
+    var d1=state.t1*180/Math.PI, d2=state.t2*180/Math.PI;
+    p1.setAttribute("transform","rotate("+d1.toFixed(2)+",320,34)");
+    p2.setAttribute("transform","rotate("+d2.toFixed(2)+",720,34)");
+
+    var inGap1=Math.abs(state.t1)<0.26, inGap2=Math.abs(state.t2)<0.26;
+    var e1=Math.min(1,Math.abs(state.w1)*(inGap1?1.3:0)*bFactor());
+    var e2=Math.min(1,Math.abs(state.w2)*(inGap2?0.25:0)*bFactor());
+    var show=showEddy.checked?1:0;
+    eddy1.setAttribute("opacity",(e1*show).toFixed(2));
+    eddy2.setAttribute("opacity",(e2*show*0.8).toFixed(2));
+    var spin=(performance.now()/1000)*(40*state.w1);
+    eddy1.querySelectorAll("ellipse").forEach(function(x,i){
+      x.setAttribute("stroke-dashoffset",((-spin*(1+0.6*i))%17).toFixed(1));
+    });
+    var spin2=(performance.now()/1000)*(8*state.w2);
+    eddy2.querySelectorAll("ellipse").forEach(function(x){
+      x.setAttribute("stroke-dashoffset",((-spin2)%17).toFixed(1));
+    });
+    heat1.setAttribute("opacity",(e1*e1*0.8*show).toFixed(2));
+
+    var A1=Math.abs(state.t1)/TH0*100, A2=Math.abs(state.t2)/TH0*100;
+    amp1.textContent=A1.toFixed(0)+"%"; amp2.textContent=A2.toFixed(0)+"%";
+    bar1.style.width=Math.min(100,A1).toFixed(0)+"%";
+    bar2.style.width=Math.min(100,A2).toFixed(0)+"%";
+    var power=(inGap1?Math.abs(state.w1):0)*bFactor();
+    pw.textContent=(power*power*18).toFixed(1)+" W";
+  }
+
+  function releasePend(){
+    state.t1=TH0; state.w1=0; state.t2=TH0; state.w2=0;
+    state.run=true; state.paused=false;
+    el("btnPause").textContent="⏸ 暂停";
+  }
+  function resetPend(){
+    state.t1=TH0; state.w1=0; state.t2=TH0; state.w2=0;
+    state.run=false; state.paused=false;
+    el("btnPause").textContent="⏸ 暂停";
+    render();
+  }
+  el("btnGo").addEventListener("click",releasePend);
+  el("btnPause").addEventListener("click",function(){
+    if(!state.run) return;
+    state.paused=!state.paused;
+    el("btnPause").textContent=state.paused?"▶ 继续":"⏸ 暂停";
+  });
+  el("btnReset").addEventListener("click",resetPend);
+
+  /* ================= 感应加热动画 ================= */
+  var sine=el("acSine"), potGlow=el("potGlow"), potEddy=el("potEddy");
+  var steam=el("steam"), heatField=el("heatField"), tempFill=el("tempFill"), tempTx=el("tempTx");
+  var heatArrows=el("heatArrows");
+  var arrowPaths=[
+    "M208,268 C196,238 196,214 208,196",
+    "M238,272 C230,240 230,212 238,192",
+    "M282,272 C290,240 290,212 282,192",
+    "M312,268 C324,238 324,214 312,196"
+  ];
+  function buildArrows(){
+    var ns="http://www.w3.org/2000/svg";
+    for(var i=0;i<arrowPaths.length;i++){
+      var p=document.createElementNS(ns,"path");
+      p.setAttribute("d",arrowPaths[i]);
+      p.setAttribute("fill","none");
+      p.setAttribute("stroke","#8fc0ff");
+      p.setAttribute("stroke-width","7");
+      p.setAttribute("stroke-linecap","round");
+      p.setAttribute("marker-end","url(#ah)");
+      heatArrows.appendChild(p);
+    }
+  }
+  (function(){
+    var ns="http://www.w3.org/2000/svg";
+    var defs=document.createElementNS(ns,"defs");
+    var m=document.createElementNS(ns,"marker");
+    m.setAttribute("id","ah"); m.setAttribute("markerWidth","7"); m.setAttribute("markerHeight","7");
+    m.setAttribute("refX","5"); m.setAttribute("refY","3.5"); m.setAttribute("orient","auto");
+    var t=document.createElementNS(ns,"path");
+    t.setAttribute("d","M0,0 L7,3.5 L0,7 Z"); t.setAttribute("fill","#8fc0ff");
+    m.appendChild(t); defs.appendChild(m);
+    el("heatSvg").appendChild(defs);
+    buildArrows();
+  })();
+
+  function heatFrame(now){
+    var t=now/1000;
+    var pts=[];
+    for(var x=64;x<=120;x+=2){
+      pts.push(x+","+(286+11*Math.sin((x-64)/56*Math.PI*4 - t*6)).toFixed(1));
+    }
+    sine.setAttribute("points",pts.join(" "));
+    var phase=Math.sin(t*1.6);
+    heatField.style.opacity=(0.55+0.35*Math.abs(phase)).toFixed(2);
+    heatArrows.style.opacity=(0.35+0.5*Math.abs(phase)).toFixed(2);
+    var off=(t*36)%15;
+    heatField.setAttribute("stroke-dashoffset",phase<0?off:-off);
+    potEddy.setAttribute("stroke-dashoffset",((-t*42)%19).toFixed(1));
+    potGlow.setAttribute("opacity",(0.45+0.35*Math.abs(phase)).toFixed(2));
+    steam.style.opacity=(0.35+0.3*Math.abs(Math.sin(t*1.1))).toFixed(2);
+    steam.setAttribute("transform","translate(0,"+(-4*Math.sin(t*1.1)).toFixed(1)+")");
+    var temp=Math.min(218,25+193*(1-Math.exp(-t/9)));
+    var h=150*(temp-25)/93;
+    tempFill.setAttribute("height",Math.max(10,h).toFixed(0));
+    tempFill.setAttribute("y",(275-Math.max(10,h)).toFixed(0));
+    tempTx.textContent=temp.toFixed(0)+"°C";
+  }
+
+  /* ================= 主循环 ================= */
+  var lastT=performance.now();
+  function masterLoop(now){
+    var dt=Math.min((now-lastT)/1000,0.033); lastT=now;
+
+    if(narr.playing){
+      var elapsed=(now-narr.t0)/1000 + narr.offset;
+      if(elapsed>=TOTAL){
+        narr.playing=false; narr.started=false;
+        el("btnPlay").textContent="▶ 播放讲解";
+        narBar.style.width="100%";
+        stopSpeak();
+      }else{
+        renderNarration(elapsed);
+        var seg=currentSeg(elapsed);
+        if(seg.stage==="对比实验" && !state.run) releasePend();
+      }
+    }
+
+    if(state.run&&!state.paused){
+      var n=8, h=dt/n;
+      for(var i=0;i<n;i++) step(h);
+    }
+    render();
+    heatFrame(now);
+    requestAnimationFrame(masterLoop);
+  }
+  requestAnimationFrame(masterLoop);
+
+  /* ================= 播放控制 ================= */
+  el("btnPlay").addEventListener("click",function(){
+    if(!narr.started){
+      narr.t0=performance.now(); narr.offset=0; narr.started=true; narr.playing=true;
+      lastSegIdx=-1; resetPend();
+      el("btnPlay").textContent="⏸ 暂停讲解";
+    }else if(narr.playing){
+      narr.playing=false; narr.offset=(performance.now()-narr.t0)/1000+narr.offset;
+      stopSpeak();
+      el("btnPlay").textContent="▶ 继续讲解";
+    }else{
+      narr.t0=performance.now(); narr.playing=true;
+      el("btnPlay").textContent="⏸ 暂停讲解";
+    }
+  });
+  el("btnReplay").addEventListener("click",function(){
+    stopSpeak(); resetPend();
+    narr.t0=performance.now(); narr.offset=0; narr.started=true; narr.playing=true;
+    lastSegIdx=-1;
+    el("btnPlay").textContent="⏸ 暂停讲解";
+  });
+  voiceOn.addEventListener("change",function(){ if(!voiceOn.checked) stopSpeak(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
